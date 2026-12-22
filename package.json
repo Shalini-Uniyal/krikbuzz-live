@@ -1,0 +1,22 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Krikbuzz Live - real-time cricket match centre (scores, ball-by-ball, predictions, chat, AI).",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "db:push": "npm run db:push -w server",
+    "seed": "npm run seed -w server"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

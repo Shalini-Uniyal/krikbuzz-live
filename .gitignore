@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+*.log
+npm-debug.log*
+
+# local sqlite dev db
+*.db
+*.db-journal
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# generated
+server/src/generated/
+.prisma/
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/

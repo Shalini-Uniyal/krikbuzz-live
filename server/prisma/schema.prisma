@@ -1,0 +1,97 @@
+// Krikbuzz Live - data model.
+//
+// Dev uses SQLite (`file:./dev.db`), production uses Postgres (Neon).
+// To switch for production: set provider = "postgresql" and DATABASE_URL to the
+// Neon connection string, then run `npx prisma db push`.
+//
+// NOTE: we intentionally avoid Prisma enums / scalar lists so the same schema
+// works on both SQLite and Postgres. Enum-like fields are Strings validated by zod.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  role         String        @default("fan") // "fan" | "admin"
+  createdAt    DateTime      @default(now())
+  predictions  Prediction[]
+  messages     ChatMessage[]
+}
+
+model Match {
+  id          String        @id @default(cuid())
+  name        String
+  teamA       String
+  teamB       String
+  venue       String?
+  status      String        @default("live") // live | innings_break | completed
+  cycle       Int           @default(1) // demo loop counter (match restarts after completion)
+  seq         Int           @default(0) // monotonic ball sequence counter
+  createdAt   DateTime      @default(now())
+  balls       Ball[]
+  predictions Prediction[]
+  messages    ChatMessage[]
+}
+
+model Ball {
+  id         String   @id @default(cuid())
+  matchId    String
+  seq        Int
+  cycle      Int      @default(1)
+  innings    Int
+  over       Int
+  ballInOver Int
+  legal      Boolean
+  runs       Int // total runs off the bat + extras for this delivery
+  extras     Int      @default(0)
+  wicket     Boolean  @default(false)
+  wicketType String?
+  batter     String
+  bowler     String
+  commentary String?
+  createdAt  DateTime @default(now())
+  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+}
+
+model Prediction {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  cycle     Int      @default(1)
+  innings   Int
+  over      Int
+  bucket    Int // 0 => 0-5 runs, 1 => 6-10 runs, 2 => 11+
+  points    Int? // null until scored
+  scored    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  // one prediction per fan per over -> enforced by the DB, not just the app
+  @@unique([userId, matchId, cycle, innings, over])
+  @@index([matchId, innings, over])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
