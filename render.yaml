@@ -1,0 +1,42 @@
+# Render blueprint for Krikbuzz Live.
+#
+# One web service: it builds the client, runs the API + WebSocket hub, and serves
+# the built SPA. Point DATABASE_URL at a Postgres database (Render Postgres or a
+# free Neon instance) and set DATABASE_PROVIDER=postgresql.
+#
+# Optional: add a Redis (Upstash) URL to REDIS_URL to fan out events across
+# multiple instances (bonus G1). Leave it empty to stay single-instance.
+
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run db:push && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PROVIDER
+        value: postgresql
+      - key: DATABASE_URL
+        sync: false # paste your Neon/Render Postgres connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.dev
+      - key: ADMIN_PASSWORD
+        sync: false # set your own admin password
+      - key: RUN_SIMULATOR
+        value: "true"
+      - key: BALL_INTERVAL_MS
+        value: "2500"
+      - key: LLM_PROVIDER
+        value: mock # switch to groq/gemini and set the key for live AI
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: REDIS_URL
+        sync: false

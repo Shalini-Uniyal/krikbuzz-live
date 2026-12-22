@@ -17,6 +17,8 @@ server/prisma/*.db-journal
 # generated
 server/src/generated/
 .prisma/
+server/prisma/schema.active.prisma
+.prisma/
 
 # os
 .DS_Store
