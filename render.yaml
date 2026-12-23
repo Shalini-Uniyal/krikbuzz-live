@@ -12,7 +12,7 @@ services:
     name: krikbuzz-live
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev --production=false && npm run build
+    buildCommand: npm install --include=dev --production=false && node -e "const f=require('fs');console.log('node',process.version);['node_modules/@types/node','server/node_modules/@types/node','node_modules/typescript'].forEach(p=>console.log('exists',p,f.existsSync(p)))" && npm run build
     startCommand: npm run db:push && npm start
     healthCheckPath: /api/health
     envVars:
