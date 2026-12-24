@@ -182,9 +182,3 @@ Single Render Web Service (API serves the built client) + managed Postgres:
 - **LLM provider abstraction with a mock** — the demo is fully functional and deterministic without any API key; adding a key upgrades quality, not correctness.
 - **Zod at the boundary** — all HTTP input validated; invalid payloads return structured `400`s.
 
-## AI tools used
-This project was built in close collaboration with an AI coding assistant (TRAE, running an
-LLM), which generated the bulk of the code here. The human author set the product scope, the
-realtime/reconnect protocol and the anti‑hallucination guardrails, directed each step, reviewed
-the output, and ran the builds, tests and deployment. In short: AI wrote the code, the human
-specified and verified it.
