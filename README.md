@@ -4,7 +4,7 @@ A real‑time cricket **match centre**: every ball reaches every fan in well und
 a fan who drops their network catches up without missing a ball, and the app feels alive with
 AI commentary, over‑by‑over predictions, a live leaderboard, fan chat and "Ask the match".
 
-> **Live demo:** https://krikbuzz-live.onrender.com  _(update with your deployed URL)_
+> **Live demo:** https://krikbuzz-live-5drg.onrender.com
 > **Demo match id:** `demo` — the simulator is always live (≥1 ball every 2.5 s, looping forever).
 
 **What we built (3 lines):**
