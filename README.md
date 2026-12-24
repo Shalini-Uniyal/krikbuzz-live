@@ -183,6 +183,8 @@ Single Render Web Service (API serves the built client) + managed Postgres:
 - **Zod at the boundary** — all HTTP input validated; invalid payloads return structured `400`s.
 
 ## AI tools used
-Used an AI coding assistant for scaffolding, the moderation blocklist, test authoring and this README.
-All design decisions, the realtime/reconnect protocol, the anti‑hallucination guardrails and the
-data model were reviewed and implemented by hand.
+This project was built in close collaboration with an AI coding assistant (TRAE, running an
+LLM), which generated the bulk of the code here. The human author set the product scope, the
+realtime/reconnect protocol and the anti‑hallucination guardrails, directed each step, reviewed
+the output, and ran the builds, tests and deployment. In short: AI wrote the code, the human
+specified and verified it.
