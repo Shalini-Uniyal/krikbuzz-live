@@ -19,9 +19,14 @@ export async function ensureSeed(): Promise<void> {
       },
     });
     console.log('[seed] admin account created:', email);
-  } else if (existing.role !== 'admin') {
-    await prisma.user.update({ where: { id: existing.id }, data: { role: 'admin' } });
-    console.log('[seed] promoted existing account to admin:', email);
+  } else {
+    // Keep the admin account in sync with the configured credentials on every boot,
+    // so the running deployment always matches ADMIN_EMAIL / ADMIN_PASSWORD.
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: { role: 'admin', passwordHash: await hashPassword(config.adminPassword) },
+    });
+    console.log('[seed] admin account synced:', email);
   }
 
   const demo = await prisma.match.findUnique({ where: { id: config.demoMatchId } });
