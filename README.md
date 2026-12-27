@@ -33,6 +33,15 @@ npm run dev:client                        # Vite on http://localhost:5173 (proxi
 
 The API also serves the built client in production (`npm run build && npm start`).
 
+### Test logins
+
+| Role | Email | Password |
+|---|---|---|
+| **admin** | `admin@krikbuzz.dev` | `admin12345` |
+
+The admin is pre‑seeded on boot and is the account used by the contract test. **Fans self‑register** —
+sign up in the app or `POST /api/auth/signup` (no seed needed).
+
 ### Tests
 
 ```bash
@@ -91,6 +100,28 @@ npm run loadtest -w server                # 50 WebSocket clients: fan‑out + re
 | `POST /api/matches/:id/simulate` | **admin only** — force simulated ball(s) |
 
 Auth is Bearer‑token (JWT). Roles `fan` / `admin` are enforced **on the server**.
+
+---
+
+## Feature status
+
+| Area | Status |
+|---|---|
+| `GET /api/health` | ✅ |
+| Auth — signup/login, bearer JWT, roles | ✅ |
+| `GET /api/matches`, `balls?since=` | ✅ |
+| `WS /ws?matchId=&since=` with reconnect replay | ✅ |
+| Predictions — buckets `0-5` / `6-10` / `11+` | ✅ |
+| Leaderboard | ✅ |
+| Fan chat — 5/10 s rate limit, AI moderation → `422` | ✅ |
+| Ask the match — `{answer}`, grounded, refuses off‑data | ✅ |
+| Admin‑only `POST /simulate` | ✅ |
+| Per‑ball AI commentary | ✅ |
+| **G2** — innings summary | ✅ |
+| **G1** — Redis pub/sub, multi‑instance | 🟡 coded; active once `REDIS_URL` is set |
+| Bonus — PWA (installable + offline shell) | ✅ |
+| Bonus — voice "Ask" (Web Speech API) | ✅ |
+| Bonus — push notifications | ❌ not built |
 
 ---
 
@@ -181,4 +212,18 @@ Single Render Web Service (API serves the built client) + managed Postgres:
 - **Sequence counter on the match row** — one atomic increment gives a perfectly ordered, gap‑free feed with replay for free.
 - **LLM provider abstraction with a mock** — the demo is fully functional and deterministic without any API key; adding a key upgrades quality, not correctness.
 - **Zod at the boundary** — all HTTP input validated; invalid payloads return structured `400`s.
+
+---
+
+## AI usage log
+
+Built with an AI coding assistant (TRAE, running an LLM). Disclosure:
+
+- **AI‑produced:** the bulk of the source — scaffold, server routes/services, the WebSocket hub, the
+  simulator, the React UI, tests and docs.
+- **Human‑driven:** product scope, the realtime/reconnect protocol, the anti‑hallucination guardrails,
+  the data model, and all review/verification — every build, test run and the deployment were run and
+  checked by hand.
+- **Runtime AI:** the app itself calls an LLM for commentary, "Ask" and chat moderation, behind a
+  provider abstraction with a keyless deterministic **mock** fallback.
 
