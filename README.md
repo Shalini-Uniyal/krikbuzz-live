@@ -119,7 +119,7 @@ Auth is Bearer‑token (JWT). Roles `fan` / `admin` are enforced **on the server
 | Per‑ball AI commentary | ✅ |
 | **G2** — innings summary | ✅ |
 | **G1** — Redis pub/sub, multi‑instance | 🟡 coded; active once `REDIS_URL` is set |
-| Bonus — PWA (installable + offline shell) | ✅ |
+| Bonus — PWA (installable + offline app shell; live data needs a connection) | ✅ |
 | Bonus — voice "Ask" (Web Speech API) | ✅ |
 | Bonus — push notifications | ❌ not built |
 
@@ -139,9 +139,14 @@ Because `seq` is a single monotonic counter per match (atomic `increment` on the
 client simply remembers its last applied `seq` and reconnects with `since=<lastSeq>`. Result: **no
 gaps, no duplicates, correct order** — the client dedupes any overlap by `seq`.
 
-The judge's realtime test (`server/scripts/loadtest.ts`) opens 50 clients and asserts every ball
-reaches **every** client within 1 s, plus that a late client replays missed balls in order:
-`MAX end-to-end latency 6ms (SLA 1000ms) · Delivered to all clients 12/12 · PASS`.
+The realtime test (`server/scripts/loadtest.ts`) opens 50 WebSocket clients and asserts every ball
+reaches **every** client, plus that a late client replays missed balls in order.
+
+- **Localhost (one clock)** — `MAX end-to-end latency 6ms (SLA 1000ms) · Delivered to all clients 12/12 · PASS`.
+- **Against the deployed link (cross-host)** — `Delivered to all clients 14/14 · reconnect replay ascending · PASS`.
+  The per‑ball latency number is **not** comparable across hosts: the test host and Render disagree on the
+  wall clock by ~1.9 s, which the raw `recvLocal − serverTs` includes. The test detects this and **skips** the
+  latency assertion rather than report a fake figure — run it against localhost for a true same‑clock latency.
 
 ---
 
@@ -212,6 +217,27 @@ Single Render Web Service (API serves the built client) + managed Postgres:
 - **Sequence counter on the match row** — one atomic increment gives a perfectly ordered, gap‑free feed with replay for free.
 - **LLM provider abstraction with a mock** — the demo is fully functional and deterministic without any API key; adding a key upgrades quality, not correctness.
 - **Zod at the boundary** — all HTTP input validated; invalid payloads return structured `400`s.
+
+---
+
+## Mobile, accessibility & states (M7)
+
+What's actually in `client/src`:
+
+- **Mobile‑first / responsive:** single‑column layout with a bottom tab bar sized for phones;
+  `index.html` sets `viewport` + `viewport-fit=cover`, a `theme-color`, and installable PWA icons.
+- **Accessibility:** live regions for changing content — `aria-live="polite"` on the ball feed,
+  chat and answers, `aria-live="assertive"` for the score. The auth modal is a real dialog
+  (`role="dialog"`, `aria-modal`, `aria-labelledby`, Esc to close). Errors use `role="alert"`,
+  icon‑only buttons carry `aria-label`, tabs expose `aria-current`, and there is `.sr-only` text
+  for screen readers.
+- **Loading states:** a shared `Spinner` (`role="status"`, `aria-live="polite"`) while a match
+  loads; the client exposes a connection state machine `connecting | live | reconnecting |
+  loading | error`, and the header shows a live / reconnecting indicator.
+- **Error states:** a shared `ErrorBox` (`role="alert"`) with a **Try again** action; auth and
+  chat show inline errors, and a dropped network shows "Network unavailable — check your
+  connection and try again."
+- **Empty states:** a shared `Empty` component for "no balls / predictions / messages yet".
 
 ---
 
