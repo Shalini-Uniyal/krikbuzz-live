@@ -42,6 +42,14 @@ The API also serves the built client in production (`npm run build && npm start`
 The admin is pre‑seeded on boot and is the account used by the contract test. **Fans self‑register** —
 sign up in the app or `POST /api/auth/signup` (no seed needed).
 
+> **Scope of the admin account.** The credentials above are published **on purpose** so the judges can
+> log in and exercise the admin‑only endpoint (`POST /api/matches/:id/simulate`) on the throwaway `demo`
+> match. The account has **no** power beyond that: there is no user data, no destructive action and no
+> PII in the demo. In a real deployment these would be rotated to a secret value (set `ADMIN_PASSWORD`)
+> and never committed; for the judging window the demo login is intentional. (Secrets such as
+> `JWT_SECRET` and `ADMIN_PASSWORD` are provided as env vars on the host, never committed — see the
+> `.env.example` and the deployment section below.)
+
 ### Tests
 
 ```bash
@@ -79,7 +87,9 @@ npm run loadtest -w server                # 50 WebSocket clients: fan‑out + re
 - **Realtime:** native WebSockets. Optional Redis pub/sub fans events across instances (bonus G1).
 - **LLM:** provider‑agnostic (`mock | groq | gemini | openrouter`). Without a key the **mock** provider
   produces deterministic commentary/answers so the demo never blocks. Set `LLM_PROVIDER` + an API key
-  to switch to a real model.
+  to switch to a real model. The active provider is **verifiable at runtime** — the server logs it on
+  boot (`llm=<provider> | redis=on/off | sim=on/off`), so you can confirm from the host logs which
+  provider is actually live rather than take it on trust.
 
 ---
 
